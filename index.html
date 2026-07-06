@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="background-morning">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Background overlay transitions -->
+    <div class="bg-overlay"></div>
+
+    <!-- Top Navigationbar -->
+    <header class="top-nav">
+        <div class="logo">
+            <i data-lucide="layout-dashboard"></i>
+            <span>ProDashBoard</span>
+        </div>
+        
+        <div class="top-widgets">
+            <div id="weather-widget-mini" class="weather-mini glass-panel tooltip" data-tooltip="Weather">
+                <span class="loading-spinner"></span>
+            </div>
+            
+            <div id="time-widget" class="time-widget glass-panel">
+                <span id="current-time">--:--:--</span>
+                <span id="current-date">---</span>
+            </div>
+
+            <button id="theme-toggle" class="icon-btn glass-panel" aria-label="Toggle Theme">
+                <i data-lucide="sun" class="sun-icon"></i>
+                <i data-lucide="moon" class="moon-icon"></i>
+            </button>
+            <button id="settings-btn" class="icon-btn glass-panel" aria-label="Settings">
+                <i data-lucide="settings"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard-view" class="view-active">
+        <div class="dashboard-header">
+            <h1 id="welcome-message">Good Morning, Ready to conquer the day?</h1>
+            <p class="subtitle">Here's your productivity overview.</p>
+        </div>
+
+        <div class="stats-overview glass-panel">
+            <div class="stat-item">
+                <span class="stat-label">Tasks Pending</span>
+                <span class="stat-value" id="stat-tasks">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Goals Completed</span>
+                <span class="stat-value" id="stat-goals">0/0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Focus Sessions</span>
+                <span class="stat-value" id="stat-focus">0</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Todo Card -->
+            <button class="dashboard-card glass-panel" data-target="todo-view" aria-label="Open Todo List">
+                <div class="card-icon"><i data-lucide="check-square"></i></div>
+                <div class="card-content">
+                    <h3>Todo List</h3>
+                    <p>Manage your tasks efficiently.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+
+            <!-- Planner Card -->
+            <button class="dashboard-card glass-panel" data-target="planner-view" aria-label="Open Daily Planner">
+                <div class="card-icon"><i data-lucide="calendar"></i></div>
+                <div class="card-content">
+                    <h3>Daily Planner</h3>
+                    <p>Schedule your day hour by hour.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+
+            <!-- Goals Card -->
+            <button class="dashboard-card glass-panel" data-target="goals-view" aria-label="Open Daily Goals">
+                <div class="card-icon"><i data-lucide="target"></i></div>
+                <div class="card-content">
+                    <h3>Daily Goals</h3>
+                    <p>Track your core objectives.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+
+            <!-- Pomodoro Card -->
+            <button class="dashboard-card glass-panel" data-target="pomodoro-view" aria-label="Open Pomodoro Timer">
+                <div class="card-icon"><i data-lucide="timer"></i></div>
+                <div class="card-content">
+                    <h3>Pomodoro Timer</h3>
+                    <p>Stay focused with timed sessions.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+
+            <!-- Quotes Card -->
+            <button class="dashboard-card glass-panel" data-target="quotes-view" aria-label="Open Motivation Quotes">
+                <div class="card-icon"><i data-lucide="quote"></i></div>
+                <div class="card-content">
+                    <h3>Motivation</h3>
+                    <p>Get inspired with daily quotes.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+
+            <!-- Weather Card -->
+            <button class="dashboard-card glass-panel" data-target="weather-view" aria-label="Open Weather Details">
+                <div class="card-icon"><i data-lucide="cloud-rain"></i></div>
+                <div class="card-content">
+                    <h3>Weather Details</h3>
+                    <p>Check the forecast for your area.</p>
+                </div>
+                <div class="card-arrow"><i data-lucide="arrow-right"></i></div>
+            </button>
+        </div>
+    </main>
+
+    <!-- Feature Views Container -->
+    <div id="feature-views-container">
+        
+        <!-- Todo View -->
+        <section id="todo-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Todo List</h2>
+            </header>
+            <div class="feature-content glass-panel">
+                <div class="todo-controls">
+                    <div class="input-group">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="todo-search" placeholder="Search tasks...">
+                    </div>
+                    <form id="todo-form" class="todo-form">
+                        <input type="text" id="todo-input" placeholder="What needs to be done?" required autocomplete="off">
+                        <input type="date" id="todo-date" aria-label="Due date" required>
+                        <select id="todo-category" aria-label="Task category">
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Health">Health</option>
+                        </select>
+                        <button type="submit" class="btn primary-btn"><i data-lucide="plus"></i> Add</button>
+                    </form>
+                </div>
+                <ul id="todo-list" class="todo-list" aria-live="polite">
+                    <!-- Tasks will be rendered here -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- Planner View -->
+        <section id="planner-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Daily Planner</h2>
+            </header>
+            <div class="feature-content glass-panel">
+                <form id="planner-form" class="todo-form" style="margin-bottom: 2rem;">
+                    <input type="time" id="planner-time" required aria-label="Planner time">
+                    <input type="text" id="planner-input" placeholder="What's the plan?" required autocomplete="off" style="flex:1;">
+                    <button type="submit" class="btn primary-btn"><i data-lucide="plus"></i> Add</button>
+                </form>
+                <div id="planner-container" class="planner-list">
+                    <!-- Hourly slots will be generated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Goals View -->
+        <section id="goals-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Daily Goals</h2>
+            </header>
+            <div class="feature-content glass-panel goals-layout">
+                <div class="goals-progress-section">
+                    <div class="progress-circle" id="goals-progress-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <div class="progress-text">
+                            <span id="goals-completed-text">0</span>
+                            <span class="divider">/</span>
+                            <span id="goals-total-text">0</span>
+                        </div>
+                    </div>
+                    <h3>Progress</h3>
+                </div>
+                <div class="goals-list-section">
+                    <form id="goal-form" class="goal-form">
+                        <input type="text" id="goal-input" placeholder="Enter a daily goal..." required autocomplete="off">
+                        <button type="submit" class="btn primary-btn">Add Goal</button>
+                    </form>
+                    <ul id="goals-list" class="goals-list">
+                        <!-- Goals will be rendered here -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pomodoro View -->
+        <section id="pomodoro-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Pomodoro Timer</h2>
+            </header>
+            <div class="feature-content glass-panel flex-center pomodoro-container">
+                <div class="pomodoro-settings" style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <label for="pomodoro-duration" style="font-weight: 500;">Duration (min):</label>
+                    <input type="number" id="pomodoro-duration" value="25" min="1" max="120" style="width: 80px; text-align: center;">
+                </div>
+                <div class="timer-display">
+                    <span id="pomodoro-time">25:00</span>
+                </div>
+                <div class="timer-controls">
+                    <button id="pomodoro-start" class="btn primary-btn icon-text-btn"><i data-lucide="play"></i> Start</button>
+                    <button id="pomodoro-pause" class="btn secondary-btn icon-text-btn" disabled><i data-lucide="pause"></i> Pause</button>
+                    <button id="pomodoro-reset" class="btn danger-btn icon-text-btn"><i data-lucide="rotate-ccw"></i> Reset</button>
+                </div>
+                <p class="timer-status" id="pomodoro-status">Ready to focus</p>
+            </div>
+        </section>
+
+        <!-- Quotes View -->
+        <section id="quotes-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Motivation</h2>
+            </header>
+            <div class="feature-content glass-panel flex-center quotes-container">
+                <div class="quote-wrapper">
+                    <i data-lucide="quote" class="quote-icon-large"></i>
+                    <blockquote id="quote-text">Loading inspiration...</blockquote>
+                    <cite id="quote-author">...</cite>
+                </div>
+                <button id="new-quote-btn" class="btn primary-btn icon-text-btn"><i data-lucide="refresh-cw"></i> New Quote</button>
+            </div>
+        </section>
+
+        <!-- Weather View -->
+        <section id="weather-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Weather Details</h2>
+            </header>
+            <div class="feature-content glass-panel flex-center weather-container">
+                <div id="weather-full-details" class="weather-full">
+                    <div class="weather-loading"><span class="loading-spinner large"></span><p>Fetching weather...</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings View (Bonus) -->
+        <section id="settings-view" class="feature-view">
+            <header class="feature-header glass-panel">
+                <button class="back-btn icon-btn" aria-label="Back to Dashboard"><i data-lucide="arrow-left"></i></button>
+                <h2>Settings</h2>
+            </header>
+            <div class="feature-content glass-panel settings-container">
+                <div class="settings-section">
+                    <h3>Data Management</h3>
+                    <p>Backup or restore your dashboard data (Todos, Goals, Planner).</p>
+                    <div class="btn-group">
+                        <button id="export-data-btn" class="btn primary-btn"><i data-lucide="download"></i> Export Data</button>
+                        <label for="import-data-input" class="btn secondary-btn"><i data-lucide="upload"></i> Import Data</label>
+                        <input type="file" id="import-data-input" accept=".json" hidden>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Danger Zone</h3>
+                    <button id="clear-data-btn" class="btn danger-btn"><i data-lucide="trash-2"></i> Clear All Data</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
